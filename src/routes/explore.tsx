@@ -1,21 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { z } from "zod";
-import { fallback, zodValidator } from "@tanstack/zod-adapter";
 import { categoriesQuery, toolsListQuery } from "@/lib/tools";
 import { parsePricingList } from "@/lib/pricing";
 import { PageHero } from "@/components/site/Section";
-import { Directory } from "@/components/site/Directory";
+import { Directory, parseDirectorySearch } from "@/components/site/Directory";
 
-const schema = z.object({
-  q: fallback(z.string(), "").default(""),
-  category: fallback(z.string(), "").default(""),
-  pricing: fallback(z.string(), "").default(""),
-  sort: fallback(z.enum(["popular", "newest", "az"]), "popular").default("popular"),
-  page: fallback(z.number(), 1).default(1),
-});
 
 export const Route = createFileRoute("/explore")({
-  validateSearch: zodValidator(schema),
+  validateSearch: (s: Record<string, unknown>) => parseDirectorySearch(s),
   head: () => ({
     meta: [
       { title: "Explore AI tools — ToolVault" },

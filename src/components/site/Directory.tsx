@@ -138,3 +138,16 @@ export function Directory({
     </Container>
   );
 }
+
+export function parseDirectorySearch(s: Record<string, unknown>): DirectorySearch {
+  const str = (v: unknown) => (typeof v === "string" ? v : "");
+  const sort = s["sort"];
+  const page = Number(s["page"]);
+  return {
+    q: str(s["q"]),
+    category: str(s["category"]),
+    pricing: str(s["pricing"]),
+    sort: sort === "newest" || sort === "az" ? sort : "popular",
+    page: Number.isFinite(page) && page >= 1 ? Math.floor(page) : 1,
+  };
+}

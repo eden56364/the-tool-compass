@@ -1,18 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { z } from "zod";
-import { fallback, zodValidator } from "@tanstack/zod-adapter";
 import { categoriesQuery, toolsListQuery } from "@/lib/tools";
 import { FREE_TO_USE, PRICING_META, PRICING_TYPES, parsePricingList } from "@/lib/pricing";
 import { Container, PageHero } from "@/components/site/Section";
-import { Directory, filtersFromSearch, type DirectorySearch } from "@/components/site/Directory";
+import { Directory, parseDirectorySearch, filtersFromSearch, type DirectorySearch } from "@/components/site/Directory";
 
-const schema = z.object({
-  q: fallback(z.string(), "").default(""),
-  category: fallback(z.string(), "").default(""),
-  pricing: fallback(z.string(), "").default(""),
-  sort: fallback(z.enum(["popular", "newest", "az"]), "popular").default("popular"),
-  page: fallback(z.number(), 1).default(1),
-});
 
 function freeFilters(s: DirectorySearch) {
   const chosen = parsePricingList(s.pricing);
@@ -20,7 +11,7 @@ function freeFilters(s: DirectorySearch) {
 }
 
 export const Route = createFileRoute("/free")({
-  validateSearch: zodValidator(schema),
+  validateSearch: (s: Record<string, unknown>) => parseDirectorySearch(s),
   head: () => ({
     meta: [
       { title: "Free AI tools — completely free, free tier & open source | ToolVault" },

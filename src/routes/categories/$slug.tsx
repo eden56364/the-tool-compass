@@ -1,20 +1,12 @@
-import { createFileRoute, notFound, Link, type ErrorComponentProps } from "@tanstack/react-router";
+import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { z } from "zod";
-import { fallback, zodValidator } from "@tanstack/zod-adapter";
 import { categoriesQuery, toolsListQuery } from "@/lib/tools";
 import { Container, PageHero } from "@/components/site/Section";
-import { Directory, filtersFromSearch } from "@/components/site/Directory";
+import { Directory, parseDirectorySearch, filtersFromSearch } from "@/components/site/Directory";
 
-const schema = z.object({
-  q: fallback(z.string(), "").default(""),
-  pricing: fallback(z.string(), "").default(""),
-  sort: fallback(z.enum(["popular", "newest", "az"]), "popular").default("popular"),
-  page: fallback(z.number(), 1).default(1),
-});
 
 export const Route = createFileRoute("/categories/$slug")({
-  validateSearch: zodValidator(schema),
+  validateSearch: (s: Record<string, unknown>) => parseDirectorySearch(s),
   loaderDeps: ({ search }) => search,
   loader: async ({ context, params, deps }) => {
     const cats = await context.queryClient.ensureQueryData(categoriesQuery());
@@ -47,8 +39,8 @@ export const Route = createFileRoute("/categories/$slug")({
       <Link to="/categories" className="mt-4 inline-block text-primary">Browse all categories</Link>
     </Container>
   ),
-  errorComponent: ({ error }: ErrorComponentProps) => (
-    <Container className="py-24 text-center"><p>Couldn't load this category. {error.message}</p></Container>
+  errorComponent: () => (
+    <Container className="py-24 text-center"><p>Couldn't load this category.</p></Container>
   ),
 });
 
@@ -61,7 +53,7 @@ function CategoryPage() {
   const full = { ...search, category: slug };
   return (
     <>
-      <PageHero eyebrow="Category" title={category?.name ?? slug} description={category?.description} />
+      <PageHero eyebrow="Category" title={category?.name ?? slug} description={category?.description ?? ""} />
       <Directory
         search={full}
         showCategory={false}
